@@ -55,13 +55,13 @@ internal fun ConversationCard(
     favoriteContact: FavoriteContact?,
     actions: DeviceActions,
     favoriteStyle: ConversationFavoriteRowStyle?,
+    isUnread: Boolean,
     onOpen: () -> Unit,
 ) {
     val latest = conversation.latestMessage
-    val unreadFavoriteColor = favoriteStyle?.color?.takeIf { favoriteStyle.isUnread }
-    val containerColor = unreadFavoriteColor ?: MaterialTheme.colorScheme.surfaceContainerLow
-    val contentColor = unreadFavoriteColor?.let { readableContentColor(it) }
-        ?: MaterialTheme.colorScheme.onSurface
+    // Favourites look like every other conversation here; they are only pinned to the top.
+    val containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+    val contentColor = MaterialTheme.colorScheme.onSurface
     val secondaryContentColor = contentColor.copy(alpha = .72f)
     Card(
         Modifier.fillMaxWidth().clickable(onClick = onOpen),
@@ -70,9 +70,12 @@ internal fun ConversationCard(
             containerColor = containerColor,
             contentColor = contentColor,
         ),
-        border = favoriteStyle
-            ?.takeUnless(ConversationFavoriteRowStyle::isUnread)
-            ?.let { BorderStroke(Dimens.dp2, it.color) },
+        // Every conversation is outlined: red while it has unread messages, the theme colour once
+        // it has been read.
+        border = BorderStroke(
+            Dimens.dp2,
+            if (isUnread) MindyFeatureColors.ConversationCount else MaterialTheme.colorScheme.primary,
+        ),
     ) {
         Row(Modifier.fillMaxWidth().padding(Dimens.dp14), verticalAlignment = Alignment.CenterVertically) {
             ConversationParticipantIcon(

@@ -117,6 +117,18 @@ internal fun conversationActivityAt(conversation: NotificationConversation): Lon
         .maxOfOrNull(ConversationMessage::timestamp)
         ?: 0L
 
+/**
+ * A conversation counts as unread while its notification is still posted, someone wrote after the
+ * last time it was opened in OpenMindy, and the newest message is not the user's own reply.
+ * A notification that went away means it was read or answered in its app.
+ */
+internal fun isConversationUnread(conversation: NotificationConversation, acknowledgedThrough: Long): Boolean {
+    if (!conversation.isLive) return false
+    val latest = conversation.latestMessage ?: return false
+    if (latest.isOutgoing) return false
+    return conversationActivityAt(conversation) > acknowledgedThrough
+}
+
 internal fun shouldShowConversationAttention(
     latestActivityAt: Long?,
     acknowledgedThrough: Long,
@@ -139,24 +151,90 @@ object ConversationNotificationStore {
         demoScenario: DemoScenario = DemoScenario.PRODUCT_TOUR,
         demoConversationState: DemoConversationState = DemoConversationState.ACTIVE_INBOX,
         demoSessionStartedAt: Long = System.currentTimeMillis(),
-    ): List<NotificationConversation> =
-        groupConversations(
-            sourceNotifications = if (useDemoData) {
-                DemoConversationData.notifications(
+    ): List<NotificationConversation> {
+        if (useDemoData) {
+            return groupConversations(
+                sourceNotifications = DemoConversationData.notifications(
                     now = demoSessionStartedAt,
                     scenario = demoScenario,
                     state = demoConversationState,
-                )
-            } else {
-                val history = if (ConversationPreferences.historyEnabled) {
-                    ConversationHistoryStore.snapshots()
-                } else {
-                    emptyList()
-                }
-                (activeNotifications + history).filter { ConversationPreferences.allows(it.packageName) }
-            },
-            replies = if (useDemoData) demoReplies else sentReplies,
+                ),
+                replies = demoReplies,
+            )
+        }
+        val history = if (ConversationPreferences.historyEnabled) {
+            ConversationHistoryStore.snapshots()
+        } else {
+            emptyList()
+        }
+        return groupConversationsReusing(
+            sourceNotifications = (activeNotifications.filter(::isNewerThanDeletion) + history)
+                .filter { ConversationPreferences.allows(it.packageName) },
+            replies = sentReplies,
         )
+    }
+
+    /**
+     * Live conversations, computed once and shared by every screen (Home header, Conversations,
+     * MindySpace). Recomputed only when notifications, history, replies or app filters change.
+     */
+    val liveConversations: androidx.compose.runtime.State<List<NotificationConversation>> =
+        androidx.compose.runtime.derivedStateOf { currentConversations(useDemoData = false) }
+
+    private class GroupCacheEntry(
+        val notifications: List<ConversationNotification>,
+        val replies: List<ConversationMessage>,
+        val conversation: NotificationConversation,
+    )
+
+    // Main thread only (read through liveConversations during composition).
+    private val groupCache = HashMap<String, GroupCacheEntry>()
+
+    /**
+     * Same result as [groupConversations], but a conversation whose notifications and replies are
+     * the very same objects as last time is reused instead of rebuilt. A new message in one chat
+     * then costs one merge instead of re-sorting every message of the whole history.
+     */
+    private fun groupConversationsReusing(
+        sourceNotifications: List<ConversationNotification>,
+        replies: List<ConversationMessage>,
+    ): List<NotificationConversation> {
+        val repliesById = replies.groupBy(ConversationMessage::conversationId)
+        val grouped = sourceNotifications.groupBy(ConversationNotification::conversationId)
+        groupCache.keys.retainAll(grouped.keys)
+        return grouped.map { (id, notifications) ->
+            val conversationReplies = repliesById[id].orEmpty()
+            val cached = groupCache[id]
+            if (
+                cached != null &&
+                cached.notifications.sameItems(notifications) &&
+                cached.replies.sameItems(conversationReplies)
+            ) {
+                cached.conversation
+            } else {
+                groupConversations(notifications, conversationReplies).single().also { built ->
+                    groupCache[id] = GroupCacheEntry(notifications, conversationReplies, built)
+                }
+            }
+        }.sortedByDescending { it.latestMessage?.timestamp ?: it.latestNotification.postedAt }
+    }
+
+    /**
+     * A notification still posted for a conversation the user deleted (an app that keeps old
+     * notifications, or one re-posted after a restart) stays hidden until it brings a message
+     * newer than the deletion.
+     */
+    private fun isNewerThanDeletion(item: ConversationNotification): Boolean {
+        // Until the history file is read, deletions are unknown; wait instead of flashing them.
+        if (ConversationHistoryStore.isLoading) return false
+        val deletedAt = ConversationHistoryStore.deletedAt(item.conversationId)
+        if (deletedAt == 0L) return true
+        val newest = item.messages.maxOfOrNull(ConversationMessage::timestamp) ?: item.postedAt
+        return newest > deletedAt
+    }
+
+    private fun <T> List<T>.sameItems(other: List<T>): Boolean =
+        size == other.size && indices.all { this[it] === other[it] }
 
     internal fun groupConversations(
         sourceNotifications: List<ConversationNotification>,

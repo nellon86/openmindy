@@ -13,17 +13,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Forum
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import android.os.SystemClock
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -39,7 +38,7 @@ import kotlinx.coroutines.delay
 /** A persistent home action that becomes a software notification light for new activity. */
 @Composable
 internal fun ConversationAttentionButton(
-    conversationCount: Int,
+    hasUnread: Boolean,
     attentionColors: List<Color>,
     actionSize: Dp,
     iconSize: Dp,
@@ -47,15 +46,28 @@ internal fun ConversationAttentionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val palette = remember(attentionColors) { attentionColors.distinct() }
+    // Favourites light up in their own colours; any other unread conversation lights it red.
+    val palette = remember(attentionColors, hasUnread) {
+        attentionColors.distinct().ifEmpty {
+            if (hasUnread) listOf(MindyFeatureColors.ConversationCount) else emptyList()
+        }
+    }
     var colorIndex by remember(palette) { mutableIntStateOf(0) }
+    var animating by remember { mutableStateOf(false) }
     val launcherVisible = rememberLauncherVisible()
+    // The light blinks for a short while when activity arrives or Home comes back, then stays
+    // lit without animating: an endless blink redraws Home every frame for as long as it is open.
     LaunchedEffect(palette, launcherVisible) {
         colorIndex = 0
-        while (launcherVisible && palette.size > 1) {
+        animating = launcherVisible && palette.isNotEmpty()
+        if (!animating) return@LaunchedEffect
+        val endAt = SystemClock.uptimeMillis() + ATTENTION_ANIMATION_MILLIS
+        while (SystemClock.uptimeMillis() < endAt) {
             delay(1_100L)
-            colorIndex = (colorIndex + 1) % palette.size
+            if (palette.size > 1) colorIndex = (colorIndex + 1) % palette.size
         }
+        colorIndex = 0
+        animating = false
     }
     val needsAttention = palette.isNotEmpty()
     val alertColor by animateColorAsState(
@@ -64,7 +76,7 @@ internal fun ConversationAttentionButton(
         label = "favorite attention color",
     )
     val alertContentColor = readableContentColor(alertColor)
-    val pulse = if (needsAttention) conversationAttentionPulse() else 0f
+    val pulse = if (needsAttention && animating) conversationAttentionPulse() else 0f
 
     Box(modifier.size(actionSize), contentAlignment = Alignment.Center) {
         if (needsAttention) {
@@ -81,31 +93,12 @@ internal fun ConversationAttentionButton(
             }
         }
         IconButton(onClick = onClick, modifier = Modifier.fillMaxSize()) {
-            BadgedBox(
-                badge = {
-                    if (conversationCount > 0) {
-                        Badge(
-                            containerColor = MindyFeatureColors.ConversationCount,
-                            contentColor = readableContentColor(MindyFeatureColors.ConversationCount),
-                        ) {
-                            Text(
-                                if (conversationCount > 99) {
-                                    stringResource(R.string.notification_count_overflow)
-                                } else {
-                                    conversationCount.toString()
-                                },
-                            )
-                        }
-                    }
-                },
-            ) {
-                Icon(
-                    Icons.Default.Forum,
-                    stringResource(R.string.conversations),
-                    Modifier.size(iconSize).scale(if (needsAttention) .9f + pulse * .24f else 1f),
-                    tint = if (needsAttention) alertContentColor else restingColor,
-                )
-            }
+            Icon(
+                Icons.Default.Forum,
+                stringResource(R.string.conversations),
+                Modifier.size(iconSize).scale(if (needsAttention) .9f + pulse * .24f else 1f),
+                tint = if (needsAttention) alertContentColor else restingColor,
+            )
         }
     }
 }
@@ -125,3 +118,6 @@ private fun conversationAttentionPulse(): Float {
     )
     return pulse
 }
+
+/** How long the attention light blinks before it rests. */
+private const val ATTENTION_ANIMATION_MILLIS = 12_000L

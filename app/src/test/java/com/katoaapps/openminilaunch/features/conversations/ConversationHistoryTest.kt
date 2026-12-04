@@ -77,4 +77,36 @@ class ConversationHistoryTest {
         assertEquals(false, grouped.isLive)
         assertEquals("chat-ana", grouped.shortcutTarget?.shortcutId)
     }
+
+    @Test fun repostedPlainNotificationIsNotStoredTwice() {
+        val first = message("${FALLBACK_MESSAGE_ID_PREFIX}app|1000|Nuevo correo", "Nuevo correo", 1_000)
+        val repost = message("${FALLBACK_MESSAGE_ID_PREFIX}app|61000|Nuevo correo", "Nuevo correo", 61_000)
+        assertEquals(1, mergeMessages(listOf(first), listOf(repost)).size)
+    }
+
+    @Test fun chatMessagesWithTheSameTextAreKept() {
+        val first = message("wa|1000|Ana|ok", "ok", 1_000)
+        val second = message("wa|61000|Ana|ok", "ok", 61_000)
+        assertEquals(2, mergeMessages(listOf(first), listOf(second)).size)
+    }
+
+    private fun live(vararg messages: ConversationMessage) =
+        ConversationNotificationStore.groupConversations(listOf(notification(*messages)), emptyList()).single()
+
+    @Test fun newIncomingMessageIsUnreadUntilOpened() {
+        val conversation = live(message("1", "hola", 1_000))
+        assertTrue(isConversationUnread(conversation, acknowledgedThrough = 0L))
+        assertEquals(false, isConversationUnread(conversation, acknowledgedThrough = 1_000L))
+    }
+
+    @Test fun answeredConversationIsNotUnread() {
+        val conversation = live(message("1", "hola", 1_000), message("2", "vale", 2_000, outgoing = true))
+        assertEquals(false, isConversationUnread(conversation, acknowledgedThrough = 0L))
+    }
+
+    @Test fun conversationKeptOnlyInHistoryIsNotUnread() {
+        val stored = mergeIntoHistory(null, notification(message("1", "hola", 1_000)))!!.toConversationNotification()
+        val conversation = ConversationNotificationStore.groupConversations(listOf(stored), emptyList()).single()
+        assertEquals(false, isConversationUnread(conversation, acknowledgedThrough = 0L))
+    }
 }

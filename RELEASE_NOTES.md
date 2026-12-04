@@ -1,3 +1,38 @@
+OpenMindy 1.0.9
+
+- **Favourites look like any other conversation** in the list (red outline while unread, theme colour once read); they stay pinned at the top.
+- **Deleted conversations stay deleted after an update or restart:** they come back only with a new message.
+
+---
+
+OpenMindy 1.0.8
+
+- **No conversation counter:** the Conversations button on Home lights up red when something is unread (favourites keep their own colour) instead of showing a number.
+- **Read state in the list:** every conversation has an outline, red while it has unread messages and the theme colour once read. Favourites keep their own colour.
+- Favourite lights follow the same unread rule: answered conversations or ones whose notification went away no longer light up.
+
+---
+
+OpenMindy 1.0.7
+
+- **Conversation counter shows unread only:** the number on Home counts conversations with new messages you have not opened in OpenMindy. Conversations you opened, answered, or whose notification went away are not counted.
+
+---
+
+OpenMindy 1.0.6
+
+- **Lighter conversations:** the conversation list is computed once and shared by Home, Conversations and MindySpace, and a new message only rebuilds its own conversation instead of the whole history.
+- **No duplicate messages** when an app re-posts the same plain notification.
+
+---
+
+OpenMindy 1.0.5
+
+- **Battery:** Mindy's breathing animation no longer runs on the hidden Mindy's Day page while Home is open; the conversation light blinks for 12 seconds and then stays lit without animating; MindySpace full screen keeps the display awake only while charging; conversation history is written less often and off the main thread.
+- **Conversation badge** counts conversations with a posted notification, not every saved conversation.
+
+---
+
 OpenMindy 1.0.4
 
 - **One thread per chat:** replies that WhatsApp and similar apps add to their notification as "You" are now recognised as your own messages, so they no longer create a second conversation named after you. A chat also keeps the same conversation when its contact match changes between notifications.
