@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_usage_clear">অ্যাপ ব্যবহারের ইতিহাস মুছুন</string>
+    <string name="app_usage_clear_description">সার্চে আপনি সবচেয়ে বেশি যে অ্যাপ খোলেন সেগুলো আগে দেখায়। এটি তা ভুলে গিয়ে নামের ক্রমে ফিরে যায়।</string>
+    <string name="app_usage_cleared">ব্যবহারের ইতিহাস মুছে ফেলা হয়েছে</string>
+</resources>

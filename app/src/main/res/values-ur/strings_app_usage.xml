@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_usage_clear">ایپ استعمال کی تاریخ صاف کریں</string>
+    <string name="app_usage_clear_description">تلاش میں سب سے زیادہ کھولی جانے والی ایپس پہلے آتی ہیں۔ یہ اسے بھول کر نام کی ترتیب پر واپس آ جاتا ہے۔</string>
+    <string name="app_usage_cleared">استعمال کی تاریخ صاف ہو گئی</string>
+</resources>

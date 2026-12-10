@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_usage_clear">Очистить историю использования</string>
+    <string name="app_usage_clear_description">Поиск сначала показывает приложения, которые вы открываете чаще. Это забудет их и вернёт порядок по названию.</string>
+    <string name="app_usage_cleared">История использования очищена</string>
+</resources>

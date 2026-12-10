@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_usage_clear">ऐप उपयोग इतिहास साफ़ करें</string>
+    <string name="app_usage_clear_description">खोज में सबसे ज़्यादा खोले जाने वाले ऐप पहले दिखते हैं। इससे वह भूल जाता है और नाम के क्रम पर लौट आता है।</string>
+    <string name="app_usage_cleared">उपयोग इतिहास साफ़ किया गया</string>
+</resources>

@@ -6,9 +6,16 @@ import java.text.Collator
 import java.util.Locale
 import kotlin.math.min
 
+/** What the user opens, used to order results that match a query equally well. */
+internal interface AppSearchUsage {
+    fun score(selectionKey: String): Double
+    fun choiceFor(query: String): String?
+}
+
 internal class AppSearchMatcher(
     private val packageLabel: (String) -> String,
     locale: Locale = Locale.getDefault(),
+    private val usage: AppSearchUsage? = null,
 ) {
     private val labelCollator = Collator.getInstance(locale).apply {
         strength = Collator.PRIMARY
@@ -34,7 +41,23 @@ internal class AppSearchMatcher(
                 }
             }
             match(target, normalizedQuery, publisher)
-        }.sortedWith(::compareMatches)
+        }.let { matches ->
+            if (usage == null) return@let matches.sortedWith(::compareMatches)
+            // Within one match tier (for example every app starting with "f"), the app chosen
+            // last time for this exact query comes first, then the most used ones. A better
+            // match (the full name typed) still beats usage.
+            val chosenKey = usage.choiceFor(query)
+            val scores = matches.associate { it.target.selectionKey to usage.score(it.target.selectionKey) }
+            matches.sortedWith { left, right ->
+                val tier = left.tier.compareTo(right.tier)
+                if (tier != 0) return@sortedWith tier
+                val chosen = (right.target.selectionKey == chosenKey).compareTo(left.target.selectionKey == chosenKey)
+                if (chosen != 0) return@sortedWith chosen
+                val used = (scores[right.target.selectionKey] ?: 0.0).compareTo(scores[left.target.selectionKey] ?: 0.0)
+                if (used != 0) return@sortedWith used
+                compareMatches(left, right)
+            }
+        }
     }
 
     private fun match(

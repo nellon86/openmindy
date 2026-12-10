@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_usage_clear">Clear app usage</string>
+    <string name="app_usage_clear_description">Search puts the apps you open most first. This forgets that and goes back to name order.</string>
+    <string name="app_usage_cleared">App usage cleared</string>
+</resources>

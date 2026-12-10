@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_usage_clear">清除使用記錄</string>
+    <string name="app_usage_clear_description">搜尋會先顯示你最常開嘅應用程式。呢個操作會清除記錄，返去按名稱排序。</string>
+    <string name="app_usage_cleared">已清除使用記錄</string>
+</resources>

@@ -1,3 +1,11 @@
+OpenMindy 1.2.0
+
+- **Search learns what you open:** among apps that match equally well, the one you chose last time for the same short query comes first, then the ones you open most (recent use counts more). Typing an app's full name still puts it first. Magic Box settings → Clear app usage resets it. Stored only on this phone.
+- **Never in recents:** OpenMindy no longer appears in the recent apps list, Settings included.
+- **Safer release builds:** the code optimizer runs in compatibility mode, avoiding the start-up failure seen with 1.1.0.
+
+---
+
 OpenMindy 1.1.1
 
 - **Crash report:** if OpenMindy stops, a screen shows the error with Copy and Share buttons, so it can be reported and fixed.

@@ -244,10 +244,17 @@ class DeviceActions(private val context: Context) {
         is LegacyLauncherShortcutTarget -> legacyShortcutRepository.icon(target)
     }
 
-    fun launchLauncherTarget(target: LauncherTarget): Boolean = when (target) {
-        is LauncherAppTarget -> launcherAppRepository.launch(target)
-        is LauncherShortcutTarget -> launcherShortcutRepository.launch(target)
-        is LegacyLauncherShortcutTarget -> legacyShortcutRepository.launch(target)
+    fun launchLauncherTarget(target: LauncherTarget, searchQuery: String? = null): Boolean {
+        val launched = when (target) {
+            is LauncherAppTarget -> launcherAppRepository.launch(target)
+            is LauncherShortcutTarget -> launcherShortcutRepository.launch(target)
+            is LegacyLauncherShortcutTarget -> legacyShortcutRepository.launch(target)
+        }
+        if (launched) {
+            com.katoaapps.openminilaunch.features.apps.AppUsageRanking.ensureLoaded(context)
+            com.katoaapps.openminilaunch.features.apps.AppUsageRanking.recordLaunch(target.selectionKey, searchQuery)
+        }
+        return launched
     }
 
     fun launchLauncherSelection(selectionKey: String): Boolean =

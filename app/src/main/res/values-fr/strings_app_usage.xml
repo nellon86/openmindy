@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_usage_clear">Effacer l’utilisation des apps</string>
+    <string name="app_usage_clear_description">La recherche affiche d’abord les apps que vous ouvrez le plus. Ceci l’oublie et revient à l’ordre par nom.</string>
+    <string name="app_usage_cleared">Utilisation effacée</string>
+</resources>

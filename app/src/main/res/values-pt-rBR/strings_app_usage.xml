@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_usage_clear">Limpar uso dos apps</string>
+    <string name="app_usage_clear_description">A pesquisa mostra primeiro os apps que você mais abre. Isto esquece isso e volta à ordem por nome.</string>
+    <string name="app_usage_cleared">Uso dos apps limpo</string>
+</resources>

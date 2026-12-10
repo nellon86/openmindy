@@ -100,8 +100,9 @@ internal fun MiniLaunchApp(
         derivedStateOf { launcherPagerState.settledPage == HOME_PAGE }
     }
     val twoPanelState = rememberLazyListState(initialFirstVisibleItemIndex = 1)
-    LaunchedEffect(screen) {
-        setSettingsVisibleInRecents(screen == Screen.SETTINGS)
+    // OpenMindy never shows in recents, Settings included, like any other launcher.
+    LaunchedEffect(Unit) {
+        setSettingsVisibleInRecents(false)
     }
     LaunchedEffect(homeRequestToken) {
         if (homeRequestToken > 0) {
