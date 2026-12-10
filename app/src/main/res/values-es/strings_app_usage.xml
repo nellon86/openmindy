@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_usage_clear">Borrar historial de uso</string>
+    <string name="app_usage_clear_description">La búsqueda pone primero las apps que más abres. Esto lo olvida y vuelve al orden por nombre.</string>
+    <string name="app_usage_cleared">Historial de uso borrado</string>
+</resources>

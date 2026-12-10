@@ -321,8 +321,13 @@ internal fun MagicBoxContent(
         }
     }
     val alwaysVisibleTargetKeys = store.pinnedLauncherSelectionKeys
-    val appSearchMatcher = remember(actions) { AppSearchMatcher(actions::appLabel) }
+    val appSearchMatcher = remember(actions) {
+        com.katoaapps.openminilaunch.features.apps.AppUsageRanking.ensureLoaded(context)
+        AppSearchMatcher(actions::appLabel, usage = com.katoaapps.openminilaunch.features.apps.AppUsageRanking)
+    }
+    val usageRevision = com.katoaapps.openminilaunch.features.apps.AppUsageRanking.revision.intValue
     val appResults = remember(
+        usageRevision,
         route,
         searchTerm,
         store.demoModeEnabled,
@@ -690,7 +695,9 @@ internal fun MagicBoxContent(
             Toast.makeText(context, R.string.demo_preview_action, Toast.LENGTH_SHORT).show()
         } else if (app is LauncherAppTarget && appBubbleFlow.opensAutomatically(app)) {
             appBubbleFlow.launchInBubble(app)
-        } else if (actions.launchLauncherTarget(app)) {
+        } else if (
+            actions.launchLauncherTarget(app, searchQuery = searchTerm.takeIf { route == MagicBoxRoute.APP })
+        ) {
             store.addSearchQuery(app.label)
             dismiss()
         } else {

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_usage_clear">사용 기록 지우기</string>
+    <string name="app_usage_clear_description">검색은 자주 여는 앱을 먼저 보여 줍니다. 이를 지우고 이름순으로 돌아갑니다.</string>
+    <string name="app_usage_cleared">사용 기록을 지웠습니다</string>
+</resources>

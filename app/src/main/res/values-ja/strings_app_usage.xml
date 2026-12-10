@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_usage_clear">使用履歴を消去</string>
+    <string name="app_usage_clear_description">検索ではよく開くアプリが先に表示されます。これを消去して名前順に戻します。</string>
+    <string name="app_usage_cleared">使用履歴を消去しました</string>
+</resources>

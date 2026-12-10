@@ -77,6 +77,8 @@ internal fun MagicBoxSettingsPage(
         HorizontalDivider(color = Sage)
         HomeKeyboardButtonSettingsSection(store, actions)
         HorizontalDivider(color = Sage)
+        AppUsageRankingSettingsRow()
+        HorizontalDivider(color = Sage)
         SectionLabel(stringResource(R.string.search))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.dp8)) {
             SearchAppCard(

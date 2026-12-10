@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_usage_clear">مسح سجل استخدام التطبيقات</string>
+    <string name="app_usage_clear_description">يعرض البحث أولاً التطبيقات التي تفتحها أكثر. هذا ينسى ذلك ويعود إلى الترتيب حسب الاسم.</string>
+    <string name="app_usage_cleared">تم مسح سجل الاستخدام</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_usage_clear">Hapus riwayat penggunaan</string>
+    <string name="app_usage_clear_description">Pencarian menampilkan aplikasi yang paling sering Anda buka terlebih dahulu. Ini melupakannya dan kembali ke urutan nama.</string>
+    <string name="app_usage_cleared">Riwayat penggunaan dihapus</string>
+</resources>
