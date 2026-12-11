@@ -5,14 +5,20 @@ import androidx.compose.runtime.Stable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 
-/** Runtime contract implemented by every built-in MindySpace mini-app. */
+/**
+ * Runtime contract implemented by every built-in MindySpace mini-app.
+ *
+ * No default arguments on these composable interface methods: they make the compiler emit a
+ * static default-arguments bridge that the release optimizer (R8) has miscompiled, crashing
+ * OpenMindy at start with an AbstractMethodError. Callers always pass [Modifier].
+ */
 internal interface MindySpaceApp {
     val manifest: MindySpaceMiniAppManifest
 
     @Composable
     fun Content(
         scope: MindySpaceScope,
-        modifier: Modifier = Modifier,
+        modifier: Modifier,
     )
 }
 
@@ -21,7 +27,7 @@ internal interface MindySpaceTotalScreenApp : MindySpaceApp {
     @Composable
     fun TotalScreenContent(
         scope: MindySpaceTotalScreenScope,
-        modifier: Modifier = Modifier,
+        modifier: Modifier,
     )
 }
 
