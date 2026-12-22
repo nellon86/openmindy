@@ -78,3 +78,17 @@ jobs:
               --notes-file RELEASE_NOTES.md \
               --title "OpenMindy $GITHUB_REF_NAME"
           fi
+
+      # Only the newest APK stays. Dates are compared so that re-running an old build cannot delete a newer one.
+      - name: Delete older releases, keep their tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY"
+          gh api "$api/releases?per_page=100" --jq '
+            (.[] | select(.tag_name == env.TAG) | .published_at) as $now
+            | .[] | select(.published_at != null and .published_at < $now) | "\(.id) \(.tag_name)"
+          ' | while read -r id old; do
+            gh api -X DELETE "$api/releases/$id"
+          done
